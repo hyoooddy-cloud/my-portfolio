@@ -1,6 +1,14 @@
 import { Client } from "@notionhq/client";
 import { NextResponse } from "next/server";
 
+function getErrorMessage(error: unknown) {
+  if (error instanceof Error) {
+    return error.message;
+  }
+
+  return "알 수 없는 오류";
+}
+
 export async function GET() {
   try {
     const notion = new Client({
@@ -40,12 +48,12 @@ export async function GET() {
       count: response.results.length,
       results: response.results,
     });
-  } catch (error: any) {
+  } catch (error: unknown) {
     return NextResponse.json(
       {
         ok: false,
         step: "query",
-        message: error?.message || "알 수 없는 오류",
+        message: getErrorMessage(error),
         error,
       },
       { status: 500 }

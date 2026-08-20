@@ -13,8 +13,10 @@ export default function AboutPage() {
     "Illustrator",
     "Figma",
     "Adobe XD",
+    "VS Code",
     "Notion",
     "ChatGPT",
+    "Codex",
     "Gemini",
   ];
 
@@ -210,7 +212,7 @@ export default function AboutPage() {
 
           <div className="mt-10 flex flex-col items-center justify-center gap-4 sm:flex-row">
             <a
-              href="mailto:hyoooddy@gmail.com"
+              href="mailto:design.ryo2@gmail.com"
               className="rounded-full bg-black px-7 py-3.5 text-sm font-medium text-white transition hover:bg-neutral-800"
             >
               Send Email

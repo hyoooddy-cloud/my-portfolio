@@ -1,8 +1,12 @@
 "use client";
 
 import Link from "next/link";
-import { motion, useScroll, useTransform } from "motion/react";
 import { useEffect, useMemo, useState } from "react";
+import {
+  filterPersonalProjects,
+  filterProfessionalProjects,
+  type PortfolioType,
+} from "../lib/portfolio";
 
 type Project = {
   slug: string;
@@ -19,16 +23,44 @@ type Project = {
   point3: string;
   detailImages: string[];
   cardLabel: string;
+  portfolio: string;
 };
 
-export default function HomeClient() {
+type HomeClientProps = {
+  portfolioType?: PortfolioType;
+};
+
+const pageCopy = {
+  Personal: {
+    eyebrow: "Personal",
+    title: "Ideas in motion,",
+    titleSecondLine: "made for myself.",
+    description:
+      "취향과 호기심에서 출발한 비주얼, 브랜딩, 웹 그리고 실험적인 작업을 기록합니다.",
+    strip:
+      "Independent projects, visual experiments, branding, and digital experiences.",
+    sectionLabel: "Selected Personal Work",
+    sectionTitle: "Personal projects",
+  },
+  Professional: {
+    eyebrow: "Professional Works · 2021—2026",
+    title: "Little designs,",
+    titleSecondLine: "big feelings.",
+    description:
+      "작은 디테일이 만드는 감정의 차이를 중요하게 생각합니다. 보기 좋은 화면을 넘어, 오래 기억되는 경험을 디자인합니다.",
+    strip:
+      "Campaign visuals, app promotions, branding, and emotionally memorable digital experiences.",
+    sectionLabel: "Selected Professional Work",
+    sectionTitle: "Professional projects",
+  },
+} satisfies Record<PortfolioType, Record<string, string>>;
+
+export default function HomeClient({
+  portfolioType = "Professional",
+}: HomeClientProps) {
   const [projects, setProjects] = useState<Project[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [selectedCategory, setSelectedCategory] = useState("All");
-
-  const { scrollYProgress } = useScroll();
-  const heroY = useTransform(scrollYProgress, [0, 0.3], [0, 60]);
-  const heroOpacity = useTransform(scrollYProgress, [0, 0.22], [1, 0.55]);
 
   useEffect(() => {
     const loadProjects = async () => {
@@ -52,70 +84,52 @@ export default function HomeClient() {
     loadProjects();
   }, []);
 
+  const portfolioProjects = useMemo(
+    () =>
+      portfolioType === "Personal"
+        ? filterPersonalProjects(projects)
+        : filterProfessionalProjects(projects),
+    [portfolioType, projects]
+  );
+
+  const copy = pageCopy[portfolioType];
+
   const categories = useMemo(() => {
-    const values = projects
+    const values = portfolioProjects
       .map((project) => project.category?.trim())
       .filter((value): value is string => Boolean(value));
 
     return ["All", ...Array.from(new Set(values))];
-  }, [projects]);
+  }, [portfolioProjects]);
 
   const filteredProjects = useMemo(() => {
-    if (selectedCategory === "All") return projects;
-    return projects.filter((project) => project.category === selectedCategory);
-  }, [projects, selectedCategory]);
+    if (selectedCategory === "All") return portfolioProjects;
+    return portfolioProjects.filter(
+      (project) => project.category === selectedCategory
+    );
+  }, [portfolioProjects, selectedCategory]);
 
   return (
     <main className="min-h-screen bg-[#f5f5f7] text-neutral-900">
-      <motion.div
-        className="fixed left-0 top-0 z-50 h-[3px] w-full origin-left bg-black"
-        style={{ scaleX: scrollYProgress }}
-      />
-
       <section className="relative overflow-hidden">
         <div className="absolute inset-0 bg-[radial-gradient(circle_at_top,rgba(255,255,255,0.95),rgba(245,245,247,0.92)_45%,rgba(245,245,247,1)_72%)]" />
 
-        <motion.div
-          className="relative mx-auto max-w-6xl px-6 pt-16 pb-24 text-center md:px-10 md:pt-20 md:pb-32"
-          style={{ y: heroY, opacity: heroOpacity }}
-        >
-          <motion.p
-            className="mb-6 text-sm font-medium uppercase tracking-[0.22em] text-neutral-500"
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.7, ease: "easeOut" }}
-          >
-            Marketing Designer
-          </motion.p>
+        <div className="relative mx-auto max-w-6xl px-6 pt-16 pb-24 text-center md:px-10 md:pt-20 md:pb-32">
+          <p className="mb-6 text-sm font-medium uppercase tracking-[0.22em] text-neutral-500">
+            {copy.eyebrow}
+          </p>
 
-          <motion.h1
-            className="text-[40px] font-semibold leading-[1.02] tracking-tight sm:text-5xl md:text-7xl lg:text-[92px]"
-            initial={{ opacity: 0, y: 30 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8, ease: "easeOut" }}
-          >
-            Little designs,
+          <h1 className="text-[40px] font-semibold leading-[1.02] tracking-tight sm:text-5xl md:text-7xl lg:text-[92px]">
+            {copy.title}
             <br />
-            big feelings.
-          </motion.h1>
+            {copy.titleSecondLine}
+          </h1>
 
-          <motion.p
-            className="mx-auto mt-10 max-w-2xl text-center text-sm leading-7 text-neutral-600 md:text-base md:leading-8"
-            initial={{ opacity: 0, y: 28 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8, delay: 0.2, ease: "easeOut" }}
-          >
-            작은 디테일이 만드는 감정의 차이를 중요하게 생각합니다.
-            <br />
-            보기 좋은 화면을 넘어, 오래 기억되는 경험을 디자인합니다.
-          </motion.p>
+          <p className="mx-auto mt-10 max-w-2xl text-center text-sm leading-7 text-neutral-600 md:text-base md:leading-8">
+            {copy.description}
+          </p>
 
-          <motion.div
-            className="mt-10 flex justify-center gap-4"
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.75, delay: 0.3, ease: "easeOut" }}
-          >
+          <div className="mt-10 flex justify-center gap-4">
             <Link
               href="#work"
               className="rounded-full bg-black px-7 py-3 text-sm font-medium text-white transition hover:bg-neutral-800"
@@ -128,48 +142,30 @@ export default function HomeClient() {
             >
               About Me
             </Link>
-          </motion.div>
-        </motion.div>
+          </div>
+        </div>
       </section>
 
-      <motion.section
-        className="border-y border-black/5 bg-white/50 backdrop-blur"
-        initial={{ opacity: 0, y: 28 }}
-        whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: true, amount: 0.35 }}
-        transition={{ duration: 0.65, ease: "easeOut" }}
-      >
+      <section className="border-y border-black/5 bg-white/70">
         <div className="mx-auto max-w-6xl px-6 py-6 md:px-10">
           <p className="text-center text-sm leading-6 text-neutral-600 md:text-base">
-            Campaign visuals, app promotions, branding, and emotionally memorable digital experiences.
+            {copy.strip}
           </p>
         </div>
-      </motion.section>
+      </section>
 
       <section id="work" className="mx-auto max-w-6xl px-6 py-20 md:px-10 md:py-28">
-        <motion.div
-          className="mb-10 md:mb-12"
-          initial={{ opacity: 0, y: 36 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, amount: 0.3 }}
-          transition={{ duration: 0.7, ease: "easeOut" }}
-        >
+        <div className="mb-10 md:mb-12">
           <p className="text-sm font-medium uppercase tracking-[0.2em] text-neutral-500">
-            Selected Work
+            {copy.sectionLabel}
           </p>
           <h2 className="mt-3 text-4xl font-semibold tracking-tight md:text-6xl">
-            Recent projects
+            {copy.sectionTitle}
           </h2>
-        </motion.div>
+        </div>
 
         {!isLoading && categories.length > 1 && (
-          <motion.div
-            className="mb-10 flex flex-wrap gap-3"
-            initial={{ opacity: 0, y: 28 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, amount: 0.4 }}
-            transition={{ duration: 0.6, ease: "easeOut" }}
-          >
+          <div className="mb-10 flex flex-wrap gap-3">
             {categories.map((category) => {
               const isActive = selectedCategory === category;
 
@@ -188,7 +184,7 @@ export default function HomeClient() {
                 </button>
               );
             })}
-          </motion.div>
+          </div>
         )}
 
         {isLoading ? (
@@ -199,19 +195,21 @@ export default function HomeClient() {
                 className="rounded-[32px] border border-neutral-200 bg-white/90 p-5 shadow-[0_8px_30px_rgba(0,0,0,0.04)]"
               >
                 <div className="rounded-[24px] bg-neutral-100 p-2.5">
-                  <div className="h-[320px] rounded-[20px] bg-neutral-200 animate-pulse" />
+                  <div className="h-[320px] rounded-[20px] bg-neutral-200" />
                 </div>
-                <div className="mt-5 h-3 w-20 rounded bg-neutral-200 animate-pulse" />
-                <div className="mt-3 h-7 w-2/3 rounded bg-neutral-200 animate-pulse" />
-                <div className="mt-3 h-4 w-full rounded bg-neutral-200 animate-pulse" />
-                <div className="mt-2 h-4 w-4/5 rounded bg-neutral-200 animate-pulse" />
+                <div className="mt-5 h-3 w-20 rounded bg-neutral-200" />
+                <div className="mt-3 h-7 w-2/3 rounded bg-neutral-200" />
+                <div className="mt-3 h-4 w-full rounded bg-neutral-200" />
+                <div className="mt-2 h-4 w-4/5 rounded bg-neutral-200" />
               </div>
             ))}
           </div>
         ) : filteredProjects.length === 0 ? (
           <div className="rounded-[32px] border border-dashed border-neutral-300 bg-white/70 px-8 py-16 text-center">
             <p className="text-lg font-medium text-neutral-900">
-              표시할 프로젝트가 없어요.
+              {portfolioType === "Personal"
+                ? "Personal로 분류된 프로젝트가 아직 없어요."
+                : "표시할 프로젝트가 없어요."}
             </p>
             <p className="mt-3 text-sm leading-6 text-neutral-600">
               선택한 카테고리에 해당하는 프로젝트가 아직 없어요.
@@ -219,21 +217,11 @@ export default function HomeClient() {
           </div>
         ) : (
           <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
-            {filteredProjects.map((project, index) => (
-              <motion.div
-                key={project.slug}
-                initial={{ opacity: 0, y: 44 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, amount: 0.25 }}
-                transition={{
-                  duration: 0.65,
-                  delay: index * 0.08,
-                  ease: "easeOut",
-                }}
-              >
+            {filteredProjects.map((project) => (
+              <div key={project.slug}>
                 <Link
                   href={`/project/${project.slug}`}
-                  className="group flex h-full flex-col rounded-[32px] border border-neutral-200 bg-white/90 p-5 shadow-[0_8px_30px_rgba(0,0,0,0.04)] backdrop-blur transition-all duration-500 hover:-translate-y-2 hover:border-neutral-300 hover:shadow-[0_20px_60px_rgba(0,0,0,0.08)]"
+                  className="group flex h-full flex-col rounded-[32px] border border-neutral-200 bg-white p-5 shadow-[0_8px_30px_rgba(0,0,0,0.04)] transition-[transform,border-color,box-shadow] duration-300 hover:-translate-y-1 hover:border-neutral-300 hover:shadow-[0_16px_42px_rgba(0,0,0,0.07)]"
                 >
                   <div className="overflow-hidden rounded-[24px] bg-neutral-100 p-2.5">
                     <div className="flex max-h-[360px] min-h-[220px] items-center justify-center overflow-hidden rounded-[20px] bg-[#f7f7f8]">
@@ -274,19 +262,13 @@ export default function HomeClient() {
                     </div>
                   </div>
                 </Link>
-              </motion.div>
+              </div>
             ))}
           </div>
         )}
       </section>
 
-      <motion.section
-        className="bg-white/70"
-        initial={{ opacity: 0, y: 36 }}
-        whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: true, amount: 0.22 }}
-        transition={{ duration: 0.7, ease: "easeOut" }}
-      >
+      <section className="bg-white/70">
         <div className="mx-auto grid max-w-6xl gap-12 px-6 py-20 md:grid-cols-2 md:px-10 md:py-28">
           <div>
             <p className="text-sm font-medium uppercase tracking-[0.2em] text-neutral-500">
@@ -317,15 +299,9 @@ export default function HomeClient() {
             </div>
           </div>
         </div>
-      </motion.section>
+      </section>
 
-      <motion.section
-        className="mx-auto max-w-4xl px-6 py-20 text-center md:px-10 md:py-28"
-        initial={{ opacity: 0, y: 36 }}
-        whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: true, amount: 0.25 }}
-        transition={{ duration: 0.7, ease: "easeOut" }}
-      >
+      <section className="mx-auto max-w-4xl px-6 py-20 text-center md:px-10 md:py-28">
         <p className="text-sm font-medium uppercase tracking-[0.2em] text-neutral-500">
           Contact
         </p>
@@ -342,7 +318,7 @@ export default function HomeClient() {
 
         <div className="mt-10 flex flex-col items-center justify-center gap-4 sm:flex-row">
           <a
-            href="mailto:hyoooddy@gmail.com"
+            href="mailto:design.ryo2@gmail.com"
             className="rounded-full bg-black px-7 py-3.5 text-sm font-medium text-white transition duration-300 hover:bg-neutral-800 hover:shadow-lg"
           >
             Send Email
@@ -355,7 +331,7 @@ export default function HomeClient() {
             More About Me
           </Link>
         </div>
-      </motion.section>
+      </section>
     </main>
   );
 }
