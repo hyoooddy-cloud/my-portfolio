@@ -3,10 +3,9 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
-const navigation = [
+const portfolioNavigation = [
   { href: "/personal", label: "Personal" },
   { href: "/professional", label: "Professional" },
-  { href: "/about", label: "About" },
 ];
 
 export default function SiteHeader() {
@@ -29,31 +28,39 @@ export default function SiteHeader() {
             Ryo
           </Link>
 
-          <nav className="flex items-center gap-0.5 sm:gap-2" aria-label="Main navigation">
-            {navigation.map((item) => {
-              const active = isActive(item.href);
+          <nav className="flex items-center gap-2 sm:gap-4" aria-label="Main navigation">
+            <div className="flex items-center rounded-full border border-neutral-200 bg-neutral-100 p-1">
+              {portfolioNavigation.map((item) => {
+                const active = isActive(item.href);
 
-              return (
-                <Link
-                  key={item.href}
-                  href={item.href}
-                  aria-current={active ? "page" : undefined}
-                  className={`relative px-2.5 py-2 text-[11px] font-medium uppercase tracking-[0.08em] transition sm:px-4 sm:text-xs sm:tracking-[0.14em] ${
-                    active
-                      ? "text-neutral-950"
-                      : "text-neutral-500 hover:text-neutral-950"
-                  }`}
-                >
-                  {item.label}
-                  <span
-                    className={`absolute inset-x-2.5 bottom-0 h-px bg-black transition-transform sm:inset-x-4 ${
-                      active ? "scale-x-100" : "scale-x-0"
+                return (
+                  <Link
+                    key={item.href}
+                    href={item.href}
+                    aria-current={active ? "page" : undefined}
+                    className={`rounded-full px-2.5 py-1.5 text-[10px] font-medium uppercase tracking-[0.06em] transition sm:px-4 sm:text-xs sm:tracking-[0.12em] ${
+                      active
+                        ? "bg-white text-neutral-950 shadow-sm"
+                        : "text-neutral-500 hover:text-neutral-950"
                     }`}
-                  />
-                </Link>
-              );
-            })}
+                  >
+                    {item.label}
+                  </Link>
+                );
+              })}
+            </div>
 
+            <Link
+              href="/about"
+              aria-current={isActive("/about") ? "page" : undefined}
+              className={`border-l border-neutral-200 pl-3 text-[10px] font-medium uppercase tracking-[0.06em] transition sm:pl-5 sm:text-xs sm:tracking-[0.12em] ${
+                isActive("/about")
+                  ? "text-neutral-950"
+                  : "text-neutral-500 hover:text-neutral-950"
+              }`}
+            >
+              About
+            </Link>
           </nav>
         </div>
       </header>

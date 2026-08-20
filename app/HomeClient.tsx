@@ -229,7 +229,7 @@ export default function HomeClient({
                         <img
                           src={project.thumbnail}
                           alt={project.title}
-                          className="max-h-[360px] w-full object-contain transition-transform duration-700 ease-out group-hover:-translate-y-2 group-hover:scale-[1.02]"
+                          className="max-h-[360px] max-w-full rounded-[20px] object-contain transition-transform duration-300 ease-out group-hover:scale-[1.01]"
                         />
                       ) : (
                         <div className="flex h-[260px] w-full items-center justify-center bg-gradient-to-br from-white via-[#f4f4f6] to-[#e7e7ea]">
