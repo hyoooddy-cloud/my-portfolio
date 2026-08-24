@@ -148,7 +148,20 @@ export async function getProjects() {
 
     return response.results
       .filter((result): result is PageObjectResponse => isFullPage(result))
-      .map((page) => mapProject(page));
+      .map((page) => mapProject(page))
+      .sort((a, b) => {
+        const aNumber = Number(a.slug);
+        const bNumber = Number(b.slug);
+
+        if (Number.isFinite(aNumber) && Number.isFinite(bNumber)) {
+          return bNumber - aNumber;
+        }
+
+        return b.slug.localeCompare(a.slug, undefined, {
+          numeric: true,
+          sensitivity: "base",
+        });
+      });
   } catch (error: unknown) {
     console.error("Notion fetch error:", getErrorMessage(error));
     return [];

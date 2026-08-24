@@ -26,7 +26,7 @@ export default function RootLayout({
 }) {
   return (
     <html lang="ko" data-scroll-behavior="smooth">
-      <body className="bg-[#f5f5f7] text-neutral-900">
+      <body>
         <SiteHeader />
         {children}
       </body>

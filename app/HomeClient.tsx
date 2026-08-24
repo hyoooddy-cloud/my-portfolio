@@ -14,74 +14,66 @@ type Project = {
   category: string;
   year: string;
   type: string;
-  role: string;
   thumbnail: string;
-  overview: string;
-  concept: string;
-  point1: string;
-  point2: string;
-  point3: string;
-  detailImages: string[];
-  cardLabel: string;
   portfolio: string;
 };
 
-type HomeClientProps = {
-  portfolioType?: PortfolioType;
-};
-
-const pageCopy = {
+const copy = {
   Personal: {
-    eyebrow: "Personal",
-    title: "Ideas in motion,",
-    titleSecondLine: "made for myself.",
-    description:
-      "취향과 호기심에서 출발한 비주얼, 브랜딩, 웹 그리고 실험적인 작업을 기록합니다.",
-    strip:
-      "Independent projects, visual experiments, branding, and digital experiences.",
-    sectionLabel: "Selected Personal Work",
-    sectionTitle: "Personal projects",
+    title: "PERSONAL\nPROJECTS",
+    description: "Experiments, personal works & things I like.",
   },
   Professional: {
-    eyebrow: "Professional Works · 2021—2026",
-    title: "Little designs,",
-    titleSecondLine: "big feelings.",
-    description:
-      "작은 디테일이 만드는 감정의 차이를 중요하게 생각합니다. 보기 좋은 화면을 넘어, 오래 기억되는 경험을 디자인합니다.",
-    strip:
-      "Campaign visuals, app promotions, branding, and emotionally memorable digital experiences.",
-    sectionLabel: "Selected Professional Work",
-    sectionTitle: "Professional projects",
+    title: "PROFESSIONAL\nWORK",
+    description: "Campaigns, brand contents & commercial experiences.",
   },
-} satisfies Record<PortfolioType, Record<string, string>>;
+};
+
+function ProjectCard({ project }: { project: Project }) {
+  return (
+    <Link
+      href={`/project/${project.slug}`}
+      className="project-link block w-full"
+    >
+      <div className="project-media">
+        {project.thumbnail ? (
+          <img src={project.thumbnail} alt={project.title} />
+        ) : (
+          <div className="flex aspect-[4/3] items-center justify-center pixel-label">
+            No image
+          </div>
+        )}
+        <span className="project-view">View project ↗</span>
+      </div>
+      <div className="mt-5 flex justify-between gap-5 border-t border-[#181c1b]/30 pt-4">
+        <div>
+          <p className="pixel-label text-[#181c1b]/50">
+            Project / {project.slug.padStart(3, "0")} · {project.category || project.type}
+          </p>
+          <h2 className="mt-2 text-2xl font-semibold uppercase">
+            {project.title}
+          </h2>
+        </div>
+        <p className="shrink-0 pixel-label">{project.year} ↗</p>
+      </div>
+    </Link>
+  );
+}
 
 export default function HomeClient({
   portfolioType = "Professional",
-}: HomeClientProps) {
+}: {
+  portfolioType?: PortfolioType;
+}) {
   const [projects, setProjects] = useState<Project[]>([]);
-  const [isLoading, setIsLoading] = useState(true);
-  const [selectedCategory, setSelectedCategory] = useState("All");
+  const [loading, setLoading] = useState(true);
+  const [category, setCategory] = useState("All");
 
   useEffect(() => {
-    const loadProjects = async () => {
-      try {
-        const res = await fetch("/api/projects", { cache: "no-store" });
-
-        if (!res.ok) {
-          throw new Error("프로젝트 데이터를 불러오지 못했습니다.");
-        }
-
-        const data = await res.json();
-        setProjects(Array.isArray(data) ? data : []);
-      } catch (error) {
-        console.error(error);
-        setProjects([]);
-      } finally {
-        setIsLoading(false);
-      }
-    };
-
-    loadProjects();
+    fetch("/api/projects", { cache: "no-store" })
+      .then((response) => (response.ok ? response.json() : []))
+      .then((data) => setProjects(Array.isArray(data) ? data : []))
+      .finally(() => setLoading(false));
   }, []);
 
   const portfolioProjects = useMemo(
@@ -92,246 +84,103 @@ export default function HomeClient({
     [portfolioType, projects]
   );
 
-  const copy = pageCopy[portfolioType];
+  const categories = useMemo(
+    () => [
+      "All",
+      ...Array.from(
+        new Set(portfolioProjects.map((project) => project.category).filter(Boolean))
+      ),
+    ],
+    [portfolioProjects]
+  );
 
-  const categories = useMemo(() => {
-    const values = portfolioProjects
-      .map((project) => project.category?.trim())
-      .filter((value): value is string => Boolean(value));
-
-    return ["All", ...Array.from(new Set(values))];
-  }, [portfolioProjects]);
-
-  const filteredProjects = useMemo(() => {
-    if (selectedCategory === "All") return portfolioProjects;
-    return portfolioProjects.filter(
-      (project) => project.category === selectedCategory
-    );
-  }, [portfolioProjects, selectedCategory]);
+  const visible = useMemo(
+    () =>
+      category === "All"
+        ? portfolioProjects
+        : portfolioProjects.filter((project) => project.category === category),
+    [category, portfolioProjects]
+  );
 
   return (
-    <main className="min-h-screen bg-[#f5f5f7] text-neutral-900">
-      <section className="relative overflow-hidden">
-        <div className="absolute inset-0 bg-[radial-gradient(circle_at_top,rgba(255,255,255,0.95),rgba(245,245,247,0.92)_45%,rgba(245,245,247,1)_72%)]" />
-
-        <div className="relative mx-auto max-w-6xl px-6 pt-16 pb-24 text-center md:px-10 md:pt-20 md:pb-32">
-          <p className="mb-6 text-sm font-medium uppercase tracking-[0.22em] text-neutral-500">
-            {copy.eyebrow}
+    <main>
+      <section className="hero-grid border-b hairline py-20 md:py-24">
+        <div className="site-shell">
+          <p className="pixel-label text-[#d8b6d8]">
+            ▶ Work archive / {portfolioType}
           </p>
-
-          <h1 className="text-[40px] font-semibold leading-[1.02] tracking-tight sm:text-5xl md:text-7xl lg:text-[92px]">
-            {copy.title}
-            <br />
-            {copy.titleSecondLine}
-          </h1>
-
-          <p className="mx-auto mt-10 max-w-2xl text-center text-sm leading-7 text-neutral-600 md:text-base md:leading-8">
-            {copy.description}
-          </p>
-
-          <div className="mt-10 flex justify-center gap-4">
-            <Link
-              href="#work"
-              className="rounded-full bg-black px-7 py-3 text-sm font-medium text-white transition hover:bg-neutral-800"
-            >
-              View Work
-            </Link>
-            <Link
-              href="/about"
-              className="rounded-full border border-neutral-300 bg-white px-7 py-3 text-sm font-medium text-neutral-900 transition hover:border-neutral-400 hover:bg-neutral-50"
-            >
-              About Me
-            </Link>
-          </div>
-        </div>
-      </section>
-
-      <section className="border-y border-black/5 bg-white/70">
-        <div className="mx-auto max-w-6xl px-6 py-6 md:px-10">
-          <p className="text-center text-sm leading-6 text-neutral-600 md:text-base">
-            {copy.strip}
-          </p>
-        </div>
-      </section>
-
-      <section id="work" className="mx-auto max-w-6xl px-6 py-20 md:px-10 md:py-28">
-        <div className="mb-10 md:mb-12">
-          <p className="text-sm font-medium uppercase tracking-[0.2em] text-neutral-500">
-            {copy.sectionLabel}
-          </p>
-          <h2 className="mt-3 text-4xl font-semibold tracking-tight md:text-6xl">
-            {copy.sectionTitle}
-          </h2>
-        </div>
-
-        {!isLoading && categories.length > 1 && (
-          <div className="mb-10 flex flex-wrap gap-3">
-            {categories.map((category) => {
-              const isActive = selectedCategory === category;
-
-              return (
-                <button
-                  key={category}
-                  type="button"
-                  onClick={() => setSelectedCategory(category)}
-                  className={`rounded-full px-5 py-2.5 text-sm font-medium transition ${
-                    isActive
-                      ? "bg-black text-white shadow-md"
-                      : "border border-neutral-300 bg-white text-neutral-700 hover:border-neutral-400 hover:bg-neutral-50"
-                  }`}
-                >
-                  {category}
-                </button>
-              );
-            })}
-          </div>
-        )}
-
-        {isLoading ? (
-          <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
-            {[1, 2, 3].map((item) => (
-              <div
-                key={item}
-                className="rounded-[32px] border border-neutral-200 bg-white/90 p-5 shadow-[0_8px_30px_rgba(0,0,0,0.04)]"
-              >
-                <div className="rounded-[24px] bg-neutral-100 p-2.5">
-                  <div className="h-[320px] rounded-[20px] bg-neutral-200" />
-                </div>
-                <div className="mt-5 h-3 w-20 rounded bg-neutral-200" />
-                <div className="mt-3 h-7 w-2/3 rounded bg-neutral-200" />
-                <div className="mt-3 h-4 w-full rounded bg-neutral-200" />
-                <div className="mt-2 h-4 w-4/5 rounded bg-neutral-200" />
-              </div>
-            ))}
-          </div>
-        ) : filteredProjects.length === 0 ? (
-          <div className="rounded-[32px] border border-dashed border-neutral-300 bg-white/70 px-8 py-16 text-center">
-            <p className="text-lg font-medium text-neutral-900">
-              {portfolioType === "Personal"
-                ? "Personal로 분류된 프로젝트가 아직 없어요."
-                : "표시할 프로젝트가 없어요."}
-            </p>
-            <p className="mt-3 text-sm leading-6 text-neutral-600">
-              선택한 카테고리에 해당하는 프로젝트가 아직 없어요.
-            </p>
-          </div>
-        ) : (
-          <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-3">
-            {filteredProjects.map((project) => (
-              <div key={project.slug}>
-                <Link
-                  href={`/project/${project.slug}`}
-                  className="group flex h-full flex-col rounded-[32px] border border-neutral-200 bg-white p-5 shadow-[0_8px_30px_rgba(0,0,0,0.04)] transition-[transform,border-color,box-shadow] duration-300 hover:-translate-y-1 hover:border-neutral-300 hover:shadow-[0_16px_42px_rgba(0,0,0,0.07)]"
-                >
-                  <div className="overflow-hidden rounded-[24px] bg-neutral-100 p-2.5">
-                    <div className="flex max-h-[360px] min-h-[220px] items-center justify-center overflow-hidden rounded-[20px] bg-[#f7f7f8]">
-                      {project.thumbnail ? (
-                        <img
-                          src={project.thumbnail}
-                          alt={project.title}
-                          className="max-h-[360px] max-w-full rounded-[20px] object-contain transition-transform duration-300 ease-out group-hover:scale-[1.01]"
-                        />
-                      ) : (
-                        <div className="flex h-[260px] w-full items-center justify-center bg-gradient-to-br from-white via-[#f4f4f6] to-[#e7e7ea]">
-                          <span className="text-sm font-medium uppercase tracking-[0.2em] text-neutral-400">
-                            No Image
-                          </span>
-                        </div>
-                      )}
-                    </div>
-                  </div>
-
-                  <div className="mt-5 flex flex-1 flex-col px-1">
-                    <p className="text-[11px] font-medium uppercase tracking-[0.18em] text-neutral-500">
-                      {project.cardLabel || project.category || project.type}
-                    </p>
-
-                    <h3 className="mt-3 text-2xl font-semibold tracking-tight text-neutral-900">
-                      {project.title}
-                    </h3>
-
-                    <p className="mt-3 line-clamp-4 text-sm leading-7 text-neutral-600">
-                      {project.overview || project.concept || "프로젝트 설명 준비 중"}
-                    </p>
-
-                    <div className="mt-6 flex items-center justify-between text-sm font-medium text-neutral-900">
-                      <span className="transition group-hover:translate-x-1">
-                        View project →
-                      </span>
-                      <span className="text-neutral-400">{project.year}</span>
-                    </div>
-                  </div>
-                </Link>
-              </div>
-            ))}
-          </div>
-        )}
-      </section>
-
-      <section className="bg-white/70">
-        <div className="mx-auto grid max-w-6xl gap-12 px-6 py-20 md:grid-cols-2 md:px-10 md:py-28">
-          <div>
-            <p className="text-sm font-medium uppercase tracking-[0.2em] text-neutral-500">
-              About
-            </p>
-            <h2 className="mt-3 text-4xl font-semibold tracking-tight md:text-6xl">
-              Designing with
-              <br />
-              clarity and feeling
-            </h2>
-          </div>
-
-          <div className="flex flex-col justify-center">
-            <p className="text-base leading-8 text-neutral-600 md:text-lg">
-              마케팅 디자인은 단순히 예쁜 이미지를 만드는 일이 아니라,
-              사용자가 더 빠르게 이해하고 더 오래 기억하게 만드는 일이라고
-              생각합니다. 브랜드의 분위기와 메시지를 균형 있게 담아내는 작업을
-              좋아합니다.
-            </p>
-
-            <div className="mt-8">
-              <Link
-                href="/about"
-                className="inline-flex rounded-full border border-neutral-300 bg-white px-6 py-3 text-sm font-medium text-neutral-900 transition hover:border-neutral-400 hover:bg-neutral-50"
-              >
-                Go to About
-              </Link>
+          <div className="mt-12 grid gap-12 md:mt-10 md:grid-cols-[1.2fr_.8fr] md:items-end md:gap-10">
+            <h1 className="whitespace-pre-line text-[clamp(52px,9vw,132px)] font-semibold leading-[1.02] tracking-[-.065em] md:tracking-[-.075em]">
+              {copy[portfolioType].title}
+            </h1>
+            <div className="md:pb-2">
+              <p className="max-w-sm text-lg leading-7 text-[#b8b4b1]">
+                {copy[portfolioType].description}
+              </p>
+              <p className="mt-8 pixel-label text-[#d8b6d8]">
+                {portfolioProjects.length.toString().padStart(2, "0")} Projects
+              </p>
             </div>
           </div>
+
+          <div className="mt-14 flex items-center justify-between border-b hairline pb-4 pixel-label">
+            <span className="text-[#d8b6d8]">Archive index</span>
+            <span className="text-[#777]">Scroll to explore ↓</span>
+          </div>
+          {categories.length > 1 && (
+            <div className="mt-6 flex flex-wrap gap-2">
+              {categories.map((item) => (
+                <button
+                  key={item}
+                  type="button"
+                  onClick={() => setCategory(item)}
+                  className={`border px-4 py-2 pixel-label transition ${
+                    category === item
+                      ? "border-[#d8b6d8] bg-[#d8b6d8] text-[#181c1b]"
+                      : "border-[#d8b6d8]/45 text-[#d8b6d8] hover:border-[#d8b6d8] hover:bg-[#d8b6d8]/10"
+                  }`}
+                >
+                  [ {item} ]
+                </button>
+              ))}
+            </div>
+          )}
         </div>
       </section>
 
-      <section className="mx-auto max-w-4xl px-6 py-20 text-center md:px-10 md:py-28">
-        <p className="text-sm font-medium uppercase tracking-[0.2em] text-neutral-500">
-          Contact
-        </p>
+      <section className="bg-[#f1eef3] py-16 text-[#181c1b] md:py-24">
+        <div className="site-shell">
+          {loading ? (
+            <div className="grid gap-7 md:grid-cols-2">
+              {[1, 2, 3, 4].map((item) => (
+                <div
+                  key={item}
+                  className="aspect-[4/3] animate-pulse border border-[#bca7bf] bg-[#ded9e1]"
+                />
+              ))}
+            </div>
+          ) : visible.length ? (
+            <div className="grid gap-x-7 gap-y-12 md:grid-cols-2 md:gap-y-16">
+              {visible.map((project) => (
+                <ProjectCard key={project.slug} project={project} />
+              ))}
+            </div>
+          ) : (
+            <div className="border border-dashed border-[#181c1b]/40 p-16 text-center pixel-label">
+              No projects in this category.
+            </div>
+          )}
+        </div>
+      </section>
 
-        <h2 className="mt-3 text-4xl font-semibold tracking-tight md:text-6xl">
-          Let’s make something
-          <br />
-          meaningful together
-        </h2>
-
-        <p className="mx-auto mt-6 max-w-2xl text-base leading-8 text-neutral-600 md:text-lg">
-          작업, 협업, 포트폴리오 관련 문의는 언제든 편하게 연락은 주세요.
-        </p>
-
-        <div className="mt-10 flex flex-col items-center justify-center gap-4 sm:flex-row">
-          <a
-            href="mailto:design.ryo2@gmail.com"
-            className="rounded-full bg-black px-7 py-3.5 text-sm font-medium text-white transition duration-300 hover:bg-neutral-800 hover:shadow-lg"
-          >
-            Send Email
-          </a>
-
-          <Link
-            href="/about"
-            className="rounded-full border border-neutral-300 bg-white px-7 py-3.5 text-sm font-medium text-neutral-900 transition duration-300 hover:border-neutral-400 hover:bg-neutral-50"
-          >
-            More About Me
+      <footer className="border-t hairline py-8">
+        <div className="site-shell flex justify-between pixel-label">
+          <span>Archive complete.</span>
+          <Link href="/about" className="text-[#d8b6d8]">
+            About Ryo ↗
           </Link>
         </div>
-      </section>
+      </footer>
     </main>
   );
 }
