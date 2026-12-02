@@ -1,5 +1,13 @@
 @import "tailwindcss";
 
+@font-face {
+  font-family: "Pretendard";
+  src: url("/fonts/Pretendard-SemiBold.woff2") format("woff2");
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+}
+
 :root { --ink:#181c1b; --ink-soft:#232827; --lavender:#d8b6d8; --lavender-light:#f0deee; --paper:#f1eef3; --muted:#9d9997; --line:rgba(240,222,238,.25); }
 @theme inline { --color-background:var(--ink); --color-foreground:var(--paper); --font-sans:Arial,Helvetica,sans-serif; --font-mono:"Courier New",Courier,monospace; }
 * { box-sizing:border-box; }
@@ -14,13 +22,34 @@ a,button { outline-offset:4px; }
 .pixel-label { font:700 11px/1.2 "Courier New",monospace; letter-spacing:.1em; text-transform:uppercase; }
 .lavender-button { display:inline-flex; align-items:center; justify-content:center; gap:.6rem; min-height:42px; padding:.7rem 1rem; border:1px solid var(--lavender); background:transparent; color:var(--lavender); font:700 11px/1 "Courier New",monospace; letter-spacing:.08em; text-transform:uppercase; transition:background .2s,color .2s,transform .2s; }
 .lavender-button:hover { background:var(--lavender); color:var(--ink); transform:translate(-2px,-2px); }
+
+.project-live-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 3.25rem;
+  padding: .75rem 1rem;
+  border: 1px solid transparent;
+  background: var(--lavender);
+  color: var(--ink);
+  font: 700 .875rem/1.4 "Courier New", monospace;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  transition: background-color .2s;
+}
+.project-live-button:hover,
+.project-live-button:focus-visible {
+  background: var(--lavender-light);
+}
+.project-live-button:focus-visible {
+  outline: 2px solid var(--lavender-light);
+  outline-offset: 3px;
+}
 .hero-grid { background-image:linear-gradient(rgba(216,182,216,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(216,182,216,.045) 1px,transparent 1px); background-size:48px 48px; }
-.hero-orbit,
 .hero-star { animation:none; }
 .hero-wordmark { display:block; transform:translateZ(0); backface-visibility:hidden; }
 
 @media (hover:hover) and (pointer:fine) {
-  .hero-orbit { animation:orbit 14s linear infinite; }
   .hero-star { animation:blink 2.8s steps(2,end) infinite; }
   .hero-wordmark { transition:transform .25s,filter .25s; }
   .hero-wordmark:hover { transform:skew(-2deg) translate3d(3px,0,0); filter:drop-shadow(-5px 3px 0 rgba(216,182,216,.35)); }
@@ -28,12 +57,17 @@ a,button { outline-offset:4px; }
 .project-media { position:relative; display:flex; aspect-ratio:1/1; align-items:center; justify-content:center; overflow:hidden; border:1px solid #bca7bf; border-radius:18px; background:#e5dfe8; padding:8px; }
 .project-media img { display:block; width:100%; height:100%; border-radius:12px; object-fit:cover; object-position:center; }
 .project-link:hover .project-media { border-color:#8f7192; }
+.project-title { font-family:"Pretendard",Arial,Helvetica,sans-serif; }
 .project-view { position:absolute; right:14px; bottom:14px; padding:10px 12px; background:var(--lavender); color:var(--ink); font:700 10px/1 "Courier New",monospace; letter-spacing:.08em; opacity:0; transform:translateY(8px); transition:.25s; }
 .project-link:hover .project-view { opacity:1; transform:translateY(0); }
 .marquee { overflow:hidden; white-space:nowrap; }
 .marquee-inner { display:inline-block; min-width:200%; animation:marquee 22s linear infinite; }
 @keyframes marquee { to { transform:translateX(-50%); } }
-@keyframes orbit { to { transform:rotate(360deg); } }
 @keyframes blink { 50% { opacity:.3; } }
-@media (max-width:767px) { .site-shell { width:min(100% - 28px,1280px); } .project-view { display:none; } }
+@media (max-width:767px) {
+  .site-shell { width:min(100% - 28px,1280px); }
+  .project-media { aspect-ratio:auto; }
+  .project-media img { height:auto; object-fit:contain; }
+  .project-view { display:none; }
+}
 @media (prefers-reduced-motion:reduce) { html { scroll-behavior:auto; } *,*::before,*::after { animation-duration:.01ms!important; animation-iteration-count:1!important; transition-duration:.01ms!important; } }

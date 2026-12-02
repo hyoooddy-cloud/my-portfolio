@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import {
   filterPersonalProjects,
   filterProfessionalProjects,
@@ -29,7 +29,7 @@ const copy = {
   },
 };
 
-function ProjectCard({ project }: { project: Project }) {
+function ProjectCard({ project, eager }: { project: Project; eager: boolean }) {
   return (
     <Link
       href={`/project/${project.slug}`}
@@ -37,7 +37,7 @@ function ProjectCard({ project }: { project: Project }) {
     >
       <div className="project-media">
         {project.thumbnail ? (
-          <img src={project.thumbnail} alt={project.title} />
+          <img src={project.thumbnail} alt={project.title} loading={eager ? "eager" : "lazy"} decoding="async" />
         ) : (
           <div className="flex aspect-[4/3] items-center justify-center pixel-label">
             No image
@@ -50,7 +50,7 @@ function ProjectCard({ project }: { project: Project }) {
           <p className="pixel-label text-[#181c1b]/50">
             Project / {project.slug.padStart(3, "0")} · {project.category || project.type}
           </p>
-          <h2 className="mt-2 text-2xl font-semibold uppercase">
+          <h2 className="project-title mt-2 text-2xl font-semibold uppercase">
             {project.title}
           </h2>
         </div>
@@ -61,20 +61,13 @@ function ProjectCard({ project }: { project: Project }) {
 }
 
 export default function HomeClient({
-  portfolioType = "Professional",
+  portfolioType,
+  projects,
 }: {
-  portfolioType?: PortfolioType;
+  portfolioType: PortfolioType;
+  projects: Project[];
 }) {
-  const [projects, setProjects] = useState<Project[]>([]);
-  const [loading, setLoading] = useState(true);
   const [category, setCategory] = useState("All");
-
-  useEffect(() => {
-    fetch("/api/projects", { cache: "no-store" })
-      .then((response) => (response.ok ? response.json() : []))
-      .then((data) => setProjects(Array.isArray(data) ? data : []))
-      .finally(() => setLoading(false));
-  }, []);
 
   const portfolioProjects = useMemo(
     () =>
@@ -150,19 +143,10 @@ export default function HomeClient({
 
       <section className="bg-[#f1eef3] py-16 text-[#181c1b] md:py-24">
         <div className="site-shell">
-          {loading ? (
-            <div className="grid gap-7 md:grid-cols-2">
-              {[1, 2, 3, 4].map((item) => (
-                <div
-                  key={item}
-                  className="aspect-[4/3] animate-pulse border border-[#bca7bf] bg-[#ded9e1]"
-                />
-              ))}
-            </div>
-          ) : visible.length ? (
+          {visible.length ? (
             <div className="grid gap-x-7 gap-y-12 md:grid-cols-2 md:gap-y-16">
-              {visible.map((project) => (
-                <ProjectCard key={project.slug} project={project} />
+              {visible.map((project, index) => (
+                <ProjectCard key={project.slug} project={project} eager={index < 2} />
               ))}
             </div>
           ) : (

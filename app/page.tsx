@@ -18,13 +18,12 @@ export default function Page() {
           <p className="hidden text-right md:block">
             Seoul, KR
             <br />
-            2026 Portfolio
+            Portfolio
           </p>
         </div>
 
         <div className="relative flex flex-1 items-center justify-center py-12">
           <span className="hero-star absolute left-[8%] top-[20%] text-3xl text-[#d8b6d8]">✦</span>
-          <span className="hero-orbit absolute right-[10%] top-[17%] flex h-16 w-16 items-center justify-center rounded-full border border-[#d8b6d8]/50 text-xl">♡</span>
           <span className="hero-star absolute bottom-[14%] right-[18%] text-2xl text-[#d8b6d8]">☆</span>
 
           <div className="w-full text-center">
@@ -36,7 +35,8 @@ export default function Page() {
               alt="Ryo"
               width={3000}
               height={2014}
-              priority
+              sizes="(max-width: 878px) 82vw, 720px"
+              preload
               className="hero-wordmark mx-auto h-auto w-[min(82vw,720px)]"
             />
 
